@@ -55,8 +55,8 @@ Terraform provisions the target web instance, security group, Elastic IP, and Ro
 | `A @` | Server IP | Main site |
 | `A staging` | Server IP | Staging portal |
 | `TXT @` | `v=spf1 ?all` | **SITE2-001**: Weak SPF (neutral/all) |
-| `TXT _dmarc` | `v=DMARC1; p=none; rua=mailto:dmarc@paleon-lab-health.com` | **SITE2-002**: DMARC monitor-only |
-| (none) | — | **SITE2-003**: No DKIM `_domainkey` record |
+| `TXT _dmarc` | `v=DMARC1; p=none;` | **SITE2-002**: DMARC monitor-only |
+| (none) | — | **SITE2-003**: No DKIM selector records in authoritative zone |
 | (none) | — | **SITE2-004**: No CAA records |
 | (none) | — | **SITE2-005**: DNSSEC not enabled |
 
@@ -76,7 +76,7 @@ Terraform provisions the target web instance, security group, Elastic IP, and Ro
 #### Staging Portal (`staging.paleon-lab-health.com`)
 - **Same main certificate reused** (intentional mismatch)
 - Nginx config: `ssl_certificate /etc/letsencrypt/live/paleon-lab-health.com/fullchain.pem`
-- **Result:** Scanner sees CN=SAN=paleon-lab-health.com but connects to staging.paleon-lab-health.com → **SITE2-006** (hostname mismatch, severity: high)
+- **Result:** Staging serves the main certificate, whose SANs cover apex and www only → **SITE2-006** (hostname mismatch, severity: medium). Standard hostname verification rejects staging.
 
 **Why not self-signed?** Self-signed certs trigger different scanner findings (untrusted CA). A valid cert for the *wrong hostname* is a distinct, common misconfiguration class.
 
@@ -128,8 +128,8 @@ server {
     ssl_certificate_key /etc/letsencrypt/live/paleon-lab-health.com/privkey.pem;
 
     # WEAK HEADERS — deliberate disclosure
-    add_header X-Powered-By "PHP/5.6.40" always;       # SITE2-008, SITE2-009
-    add_header Server "Apache/2.2.8" always;           # SITE2-008, SITE2-009
+    add_header X-Powered-By "PHP/5.6.40" always;       # SITE2-009
+    more_set_headers "Server: Apache/2.2.8 (Ubuntu)";           # SITE2-009
     # Note: NO HSTS, NO CSP, NO X-Frame-Options
 
     server_tokens on;                                   # Version disclosure
@@ -197,8 +197,8 @@ server {
 | SITE2-005 | dns_security | `infrastructure/dns/route53.tf` → **No** DNSSEC enablement |
 | SITE2-006 | tls | `nginx/staging.conf` → `ssl_certificate` = main site cert |
 | SITE2-007 | information_disclosure | `nginx/staging.conf` → `location /uploads/ { autoindex on; }` |
-| SITE2-008 | information_disclosure | `nginx/staging.conf` → `add_header X-Powered-By "PHP/5.6.40"` |
-| SITE2-009 | software_version | `nginx/staging.conf` → `add_header Server "Apache/2.2.8"` |
+| SITE2-008 | security_headers | `nginx/staging.conf` omits HSTS, CSP and X-Frame-Options |
+| SITE2-009 | outdated_software | `nginx/staging.conf` sets fabricated Apache and PHP version headers; indicator only |
 
 ---
 

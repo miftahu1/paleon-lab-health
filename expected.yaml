@@ -19,6 +19,8 @@ detections:
     expect:
       record_name: _dmarc.paleon-lab-health.com
       record_contains: 'p=none'
+      record_value: 'v=DMARC1; p=none;'
+      rua_present: false
     severity: medium
     claim: observed
 
@@ -27,6 +29,7 @@ detections:
     target: paleon-lab-health.com
     expect:
       dkim_common_selectors: absent
+      dkim_zone_records: absent
     severity: low
     claim: observed
 
@@ -52,7 +55,7 @@ detections:
     expect:
       hostname_match: false
       certificate_source: main_site_certificate
-    severity: high
+    severity: medium
     claim: observed
 
   - id: SITE2-007
@@ -61,8 +64,9 @@ detections:
     expect:
       path: /uploads/
       directory_listing: enabled
+      synthetic_only: true
       status: 200
-    severity: high
+    severity: low
     claim: observed
 
   - id: SITE2-008
@@ -73,7 +77,7 @@ detections:
         - Strict-Transport-Security
         - Content-Security-Policy
         - X-Frame-Options
-    severity: medium
+    severity: low
     claim: observed
 
   - id: SITE2-009
@@ -83,8 +87,9 @@ detections:
       headers:
         Server: 'Apache/2.2.8 (Ubuntu)'
         X-Powered-By: 'PHP/5.6.40'
-    severity: medium
-    claim: inferred
+      classification: synthetic_version_indicator
+    severity: low
+    claim: observed
 
 must_not_flag:
   - category: tls
@@ -105,7 +110,7 @@ must_not_flag:
 
   - category: confirmed_cve_exploitation
     target: staging.paleon-lab-health.com
-    reason: The disclosed Apache/PHP versions are observed version indicators only; the fixture contains no exploit or confirmed CVE exploitation.
+    reason: Apache/2.2.8 and PHP/5.6.40 are deliberately fabricated response headers. The installed web server is Nginx 1.24.0-2ubuntu7.21. Package and listener inspection did not establish the advertised Apache/PHP components or confirmed CVE exploitation.
 
 hosts:
   - paleon-lab-health.com

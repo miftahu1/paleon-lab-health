@@ -24,15 +24,15 @@ The `expected.yaml` defines 9 intended findings across 6 categories:
 
 | ID | Category | Finding | Strength | Severity |
 |----|----------|---------|----------|----------|
-| SITE2-001 | email_security | Weak SPF (`v=spf1 ?all`) | observed | medium |
-| SITE2-002 | email_security | DMARC `p=none` (monitor only) | observed | medium |
-| SITE2-003 | email_security | Missing DKIM record | observed | low |
+| SITE2-001 | dns_email | Weak SPF (`v=spf1 ?all`) | observed | medium |
+| SITE2-002 | dns_email | DMARC `p=none` without aggregate reporting | observed | medium |
+| SITE2-003 | dns_email | DKIM records absent from authoritative zone | observed | low |
 | SITE2-004 | dns_security | Missing CAA records | observed | low |
 | SITE2-005 | dns_security | DNSSEC disabled | observed | low |
-| SITE2-006 | tls | Hostname-mismatch certificate on staging | observed | high |
-| SITE2-007 | information_disclosure | Directory listing on `/uploads/` | observed | medium |
-| SITE2-008 | information_disclosure | Outdated component disclosure (PHP 5.6.40 / Apache 2.2.8) | observed | medium |
-| SITE2-009 | software_version | EOL software version detected | inferred | medium |
+| SITE2-006 | tls | Hostname-mismatch certificate on staging | observed | medium |
+| SITE2-007 | information_disclosure | Directory listing on `/uploads/` (synthetic fixtures) | observed | low |
+| SITE2-008 | security_headers | Missing HSTS, CSP and X-Frame-Options | observed | low |
+| SITE2-009 | outdated_software | Synthetic Apache/PHP version indicators | observed | low |
 
 **Guardrails (must_not_flag):** 5 rules preventing false positives on the clean main site.
 

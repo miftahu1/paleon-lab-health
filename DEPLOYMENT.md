@@ -182,7 +182,11 @@ curl -I https://staging.paleon-lab-health.com/ | grep -i "x-powered-by\|server"
 # DNS records
 dig TXT paleon-lab-health.com        # SPF
 dig TXT _dmarc.paleon-lab-health.com # DMARC
-dig TXT _domainkey.paleon-lab-health.com # DKIM (should be empty)
+# DKIM: check known selectors; this alone cannot prove universal absence.
+for selector in default google selector1 selector2 mail dkim k1 s1 s2; do
+    dig TXT "$selector._domainkey.paleon-lab-health.com"
+done
+# Confirm absence using the authoritative Route 53 record inventory.
 dig CAA paleon-lab-health.com        # CAA (should be empty)
 dig DNSKEY paleon-lab-health.com     # DNSSEC (should be empty)
 ```
