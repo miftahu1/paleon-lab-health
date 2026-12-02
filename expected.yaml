@@ -55,18 +55,19 @@ detections:
     expect:
       hostname_match: false
       certificate_source: main_site_certificate
-    severity: medium
+    severity: high
     claim: observed
 
   - id: SITE2-007
     category: information_disclosure
     target: staging.paleon-lab-health.com
+    # Fixture note, not scanner-observable: staging uploads are synthetic.
+    # The rating is the same as on a real site.
     expect:
       path: /uploads/
       directory_listing: enabled
-      synthetic_only: true
       status: 200
-    severity: low
+    severity: high
     claim: observed
 
   - id: SITE2-008
@@ -88,8 +89,8 @@ detections:
         Server: 'Apache/2.2.8 (Ubuntu)'
         X-Powered-By: 'PHP/5.6.40'
       classification: synthetic_version_indicator
-    severity: low
-    claim: observed
+    severity: medium
+    claim: inferred
 
 must_not_flag:
   - category: tls
